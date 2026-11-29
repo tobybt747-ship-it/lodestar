@@ -6,6 +6,8 @@ import type {
   UnsafePayload,
 } from '../../shared/types'
 
+export const isStaticMode = import.meta.env.VITE_STATIC_DATA === '1'
+
 export class ApiError extends Error {
   readonly status: number
   readonly syncStatus: SyncStatus | null
@@ -26,7 +28,22 @@ async function readJson<T>(response: Response): Promise<T> {
   }
 }
 
+async function readStatic<T>(file: string, signal?: AbortSignal): Promise<T> {
+  const init: RequestInit = {
+    cache: 'no-store',
+    headers: { accept: 'application/json' },
+  }
+  if (signal) init.signal = signal
+  const response = await fetch(file, init)
+  if (!response.ok) {
+    throw new ApiError(`The static data file ${file} could not be loaded.`, response.status)
+  }
+  return readJson<T>(response)
+}
+
 export async function fetchBootstrap(signal?: AbortSignal): Promise<Bootstrap> {
+  if (isStaticMode) return readStatic<Bootstrap>('/data/bootstrap.json', signal)
+
   const init: RequestInit = {
     cache: 'no-store',
     headers: { accept: 'application/json' },
@@ -45,6 +62,8 @@ export async function fetchBootstrap(signal?: AbortSignal): Promise<Bootstrap> {
 }
 
 export async function fetchStatus(signal?: AbortSignal): Promise<SyncStatus> {
+  if (isStaticMode) return readStatic<SyncStatus>('/data/status.json', signal)
+
   const init: RequestInit = { cache: 'no-store' }
   if (signal) init.signal = signal
   const response = await fetch('/api/status', init)
@@ -53,6 +72,8 @@ export async function fetchStatus(signal?: AbortSignal): Promise<SyncStatus> {
 }
 
 export async function fetchUnsafe(signal?: AbortSignal): Promise<UnsafePayload> {
+  if (isStaticMode) return readStatic<UnsafePayload>('/data/unsafe.json', signal)
+
   const init: RequestInit = { cache: 'no-store' }
   if (signal) init.signal = signal
   const response = await fetch('/api/unsafe', init)
@@ -69,6 +90,19 @@ export async function fetchSiteCheck(url: string, signal?: AbortSignal): Promise
 }
 
 export async function requestSync(signal?: AbortSignal): Promise<SyncResult> {
+  if (isStaticMode) {
+    return {
+      ok: true,
+      upToDate: true,
+      added: 0,
+      removed: 0,
+      changedFiles: 0,
+      durationMs: 0,
+      message: 'Static Vercel build — redeploy to refresh the snapshot.',
+      status: await fetchStatus(signal),
+    }
+  }
+
   const init: RequestInit = { method: 'POST' }
   if (signal) init.signal = signal
   const response = await fetch('/api/sync', init)

@@ -2,6 +2,8 @@ node_modules/
 dist/
 dist-server/
 data/
+public/data/
 .env
 *.log
 .DS_Store
+.vercel

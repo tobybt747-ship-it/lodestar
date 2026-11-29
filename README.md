@@ -181,6 +181,30 @@ presented as recommendations. Matching is exact on host labels; it deliberately 
 substring matching (so `qbittorrent.org` is not flagged for a `BitTorrent` entry, and
 `protectedtext.com` is not flagged for "Protected").
 
+## Deploy to Vercel
+
+The repo is Vercel-importable. Vercel uses the checked-in [`vercel.json`](vercel.json):
+
+- **Build:** `npm run build:vercel` syncs FMHY once, writes `public/data/bootstrap.json`,
+  `public/data/unsafe.json` and `public/data/status.json`, then builds Vite with
+  `VITE_STATIC_DATA=1`.
+- **Frontend:** static Vite output in `dist/`.
+- **API:** `api/check.ts` is a single serverless function for the green/red/yellow site check.
+
+What changes in static mode:
+
+- The UI becomes a prebuilt snapshot. The header says **Static snapshot** and the Refresh button is
+  hidden; there is no background sync because Vercel has no long-running process or writable DB.
+- Search, filters, details, settings and the unsafe view work entirely client-side.
+- The live site check still works through the serverless function.
+- Set `GITHUB_TOKEN` in the Vercel project (optional) so the build-time sync gets a higher GitHub
+  API limit.
+- To refresh data, redeploy. A scheduled GitHub Action calling a Vercel Deploy Hook is the simplest
+  way to make it update daily.
+
+The local service path (`npm run dev` / `npm start`) remains fully dynamic with SQLite and background
+sync. The Vercel build is a separate static mode, selected only by `VITE_STATIC_DATA=1`.
+
 ## Data and configuration
 
 Data lives in `./data/`:

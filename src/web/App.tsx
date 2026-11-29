@@ -6,7 +6,14 @@ import type {
   SyncStatus,
 } from '../shared/types'
 import { domainOf, tldOf } from '../shared/url'
-import { ApiError, fetchBootstrap, fetchStatus, fetchUnsafe, requestSync } from './lib/api'
+import {
+  ApiError,
+  fetchBootstrap,
+  fetchStatus,
+  fetchUnsafe,
+  isStaticMode,
+  requestSync,
+} from './lib/api'
 import { formatNumber, relativeTime } from './lib/format'
 import {
   buildSearchIndex,
@@ -70,6 +77,7 @@ export function App() {
   const [toast, setToast] = useState<ToastState | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const [fuseReady, setFuseReady] = useState(false)
+  const staticMode = isStaticMode
 
   const fuseRef = useRef<SearchIndex | null>(null)
   const resultsRef = useRef<ResultsHandle>(null)
@@ -129,7 +137,7 @@ export function App() {
 
   // Poll status while the app is open so a background sync is reflected.
   useEffect(() => {
-    if (!bootstrap) return
+    if (!bootstrap || staticMode) return
     let cancelled = false
     const interval = window.setInterval(async () => {
       try {
@@ -150,7 +158,7 @@ export function App() {
       cancelled = true
       window.clearInterval(interval)
     }
-  }, [bootstrap])
+  }, [bootstrap, staticMode])
 
   // Keep the search field in sync with browser back/forward.
   useEffect(() => {
@@ -662,6 +670,7 @@ export function App() {
       <Header
         status={liveStatus}
         syncing={Boolean(syncing)}
+        staticMode={staticMode}
         theme={effectiveTheme}
         now={now}
         onToggleTheme={toggleTheme}

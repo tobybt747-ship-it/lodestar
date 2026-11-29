@@ -6,6 +6,7 @@ import { Icon, Logo } from './Icon'
 interface HeaderProps {
   status: SyncStatus | null
   syncing: boolean
+  staticMode: boolean
   theme: 'dark' | 'light'
   now: number
   onToggleTheme: () => void
@@ -19,6 +20,7 @@ interface HeaderProps {
 export function Header({
   status,
   syncing,
+  staticMode,
   theme,
   now,
   onToggleTheme,
@@ -47,16 +49,20 @@ export function Header({
     }
   }, [detailsOpen])
 
-  const syncLabel = syncing
-    ? 'Syncing index'
-    : status?.status === 'error'
-      ? 'Sync warning'
-      : `Synced ${relativeTime(status?.lastSyncAt ?? null, now)}`
-  const stateClass = syncing
-    ? 'is-syncing'
-    : status?.status === 'error'
-      ? 'is-error'
-      : 'is-idle'
+  const syncLabel = staticMode
+    ? 'Static snapshot'
+    : syncing
+      ? 'Syncing index'
+      : status?.status === 'error'
+        ? 'Sync warning'
+        : `Synced ${relativeTime(status?.lastSyncAt ?? null, now)}`
+  const stateClass = staticMode
+    ? 'is-idle'
+    : syncing
+      ? 'is-syncing'
+      : status?.status === 'error'
+        ? 'is-error'
+        : 'is-idle'
 
   return (
     <header className="app-header">
@@ -162,16 +168,18 @@ export function Header({
           <span className="count-label">links</span>
         </div>
 
-        <button
-          type="button"
-          className="button refresh-button"
-          onClick={onRefresh}
-          disabled={syncing}
-          title="Check for changes now"
-        >
-          <Icon name="refresh" size={15} className={syncing ? 'spin' : undefined} />
-          <span>{syncing ? 'Syncing' : 'Refresh now'}</span>
-        </button>
+        {!staticMode ? (
+          <button
+            type="button"
+            className="button refresh-button"
+            onClick={onRefresh}
+            disabled={syncing}
+            title="Check for changes now"
+          >
+            <Icon name="refresh" size={15} className={syncing ? 'spin' : undefined} />
+            <span>{syncing ? 'Syncing' : 'Refresh now'}</span>
+          </button>
+        ) : null}
 
         <button
           type="button"
