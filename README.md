@@ -52,6 +52,13 @@ Open <http://localhost:8080>. The first run fetches the FMHY markdown files, bui
 `./data/fmhy.db`, and renders the browser payload. Later starts serve the cached snapshot
 immediately and check upstream in the background.
 
+If the boot service is already installed, it owns port 8080. Stop it before running a second copy:
+
+```bash
+systemctl --user stop lodestar.service
+PORT=8081 npm run dev
+```
+
 `npm run dev` builds the client/server bundles and runs the production server, which keeps the
 long-running process small. For Vite hot-module reloading while editing the UI:
 
