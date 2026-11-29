@@ -1,0 +1,21 @@
+[Unit]
+Description=Lodestar — local FMHY directory browser
+Documentation=https://github.com/fmhy/edit
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/toby/lodestar
+ExecStart=/usr/bin/node /home/toby/lodestar/dist-server/index.js
+Environment=NODE_ENV=production
+Environment=PORT=8080
+Environment=HOST=127.0.0.1
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target
