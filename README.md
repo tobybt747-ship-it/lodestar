@@ -279,9 +279,14 @@ Measured on this machine with the production build:
 - Warm production first-contentful paint: **~95–135 ms**, DOMContentLoaded **~80 ms**, bootstrap
   request **~10 ms** locally.
 - Offline restart (network namespace with no route): root and bootstrap still return HTTP 200; a
-  forced sync fails in ~46 ms and leaves the snapshot intact.
-- Browser checks at 390 px and 1306 px CSS width: `body.scrollWidth === innerWidth`, no horizontal
-  scroll.
+  forced sync fails in ~66 ms and leaves the snapshot intact.
+- Live check: `example.com` → green/HTTP 206; `httpbin.org/status/503` → red/HTTP 503;
+  `httpbin.org/status/403` → yellow/HTTP 403.
+- Browser checks at exactly 390 px and 1280 px CSS width: `body.scrollWidth === innerWidth`, no
+  horizontal scroll. The 1280 px layout shows three 299 px result columns.
+- A clean clone on a second port (`npm ci && PORT=8082 npm run dev`) completed the first sync in
+  4.3 s and served the same 15,494 links.
+- The installed user service is `enabled` and `active`, with `Linger=yes` for boot start.
 
 ## Judgement calls
 
