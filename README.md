@@ -246,8 +246,9 @@ Adjust `ExecStart` if `node` is not at `/usr/bin/node`, and set `GITHUB_TOKEN` /
 `/home/toby/lodestar/.env` or in the unit's `Environment=` lines. Logs go to
 `journalctl --user -u lodestar -f`.
 
-The service is also set back to `Restart=on-failure`; the app itself retries a failed first sync
-with backoff.
+The unit restarts on failure, and the app itself retries a failed first sync with backoff. The
+installed service on this machine is enabled at `~/.config/systemd/user/lodestar.service`, with
+lingering enabled so it starts without a login session.
 
 ## Attribution and licence
 
